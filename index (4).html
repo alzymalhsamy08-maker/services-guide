@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دليل الخدمات الحكومية</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--tx:#1b2a24;--mut:#66756d;--pri:#0d6b4f;--pri2:#e3f1ec;--bd:#dde3df;--warn:#b45309;--warnbg:#fef3c7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111815;--card:#19231f;--tx:#e8efec;--mut:#93a39b;--pri:#4ec9a0;--pri2:#1c3a2f;--bd:#2a3a33;--warn:#fbbf24;--warnbg:#3a2e0e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111815;--card:#19231f;--tx:#e8efec;--mut:#93a39b;--pri:#4ec9a0;--pri2:#1c3a2f;--bd:#2a3a33;--warn:#fbbf24;--warnbg:#3a2e0e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;line-height:1.7}
+header{padding:20px 16px 8px;max-width:900px;margin:auto}
+h1{margin:0;font-size:1.5rem;color:var(--pri)}
+.sub{color:var(--mut);font-size:.9rem;margin:2px 0 12px}
+main{max-width:900px;margin:auto;padding:0 16px 40px}
+input[type=search]{width:100%;padding:13px 16px;font-size:1rem;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font-family:inherit}
+input[type=search]:focus{outline:none;border-color:var(--pri)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 14px;border-radius:99px;cursor:pointer;font-family:inherit;font-size:.9rem}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.grid{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;cursor:pointer}
+.item:hover{border-color:var(--pri)}
+.item h3{margin:0 0 4px;font-size:1.05rem}
+.tag{display:inline-block;background:var(--pri2);color:var(--pri);border-radius:6px;padding:1px 9px;font-size:.78rem;margin-inline-end:6px}
+.mut{color:var(--mut);font-size:.88rem}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.detail{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.back{background:none;border:none;color:var(--pri);cursor:pointer;font-family:inherit;font-size:1rem;padding:0 0 10px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:.88rem;margin:10px 0}
+.detail h2{margin:0 0 6px}
+.detail h4{margin:18px 0 6px;color:var(--pri)}
+.detail ul,.detail ol{margin:0;padding-inline-start:22px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btn{border:1px solid var(--pri);background:var(--pri);color:#fff;padding:8px 16px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:.95rem}
+.btn.o{background:none;color:var(--pri)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--bd)}
+.chk input{width:20px;height:20px;margin-top:5px;accent-color:var(--pri)}
+.chk.done span{text-decoration:line-through;color:var(--mut)}
+textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-family:inherit;font-size:.95rem}
+.prog{height:8px;background:var(--pri2);border-radius:9px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--pri);width:0;transition:width .2s}
+.stale{color:var(--warn)}
+.chip.cat{border-radius:10px;font-weight:600}
+.pl{display:inline-block;background:var(--pri);color:#fff !important;border-radius:8px;padding:2px 12px;font-size:.82rem;text-decoration:none;margin-inline-start:6px}
+.rl{background:var(--pri2);color:var(--pri);border:1px solid var(--pri);border-radius:8px;padding:2px 10px;font-family:inherit;font-size:.82rem;cursor:pointer;margin-inline-start:6px}
+</style>
+</head>
+<body>
+<header>
+<h1>دليل الخدمات الحكومية</h1>
+<p class="sub">اكتب الخدمة، واحصل على الطرق والخطوات وقائمة التنفيذ مع العميل</p>
+<input type="search" id="q" placeholder="ابحث: تجديد إقامة، نقل كفالة، رخصة قيادة..." autocomplete="off">
+<div class="row"><button class="btn o" id="lt">✉️ محرر الخطابات</button></div><div class="chips" id="cats"></div>
+<div class="chips" id="chips"></div>
+</header>
+<main id="app"></main>
+
+<script src="data.js"></script>
+<script>
+// ===== بيانات الخدمات (مسودة أولية: تحقق من كل خدمة من المنصة الرسمية ثم حدّث verified) =====
+var STALE_DAYS=60;
+// ===== تخزين =====
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var st={cat:"الكل",plat:"الكل",q:"",favs:load("favs",[]),notes:load("notes",{}),ver:load("ver",{}),chk:load("chk",{})};
+function norm(s){return(s||"").toLowerCase().replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function days(d){return d?Math.floor((Date.now()-new Date(d).getTime())/864e5):null}
+// ===== واجهة =====
+var app=document.getElementById("app"),chips=document.getElementById("chips"),qi=document.getElementById("q");
+function drawChips(){chips.innerHTML=PLAT.concat(["⭐ المفضلة"]).map(function(p){return '<button class="chip'+(st.plat===p?' on':'')+'" data-p="'+p+'">'+p+'</button>'}).join("")}
+chips.onclick=function(e){var p=e.target.getAttribute("data-p");if(p){st.plat=p;drawChips();list()}};
+qi.oninput=function(){st.q=qi.value;list()};
+var CATOF={};CATS.forEach(function(c){c[1].split(' ').forEach(function(i){CATOF[i]=c[0]})});for(var k in EX)CATOF[k]=EX[k];
+var catsEl=document.getElementById('cats');
+function drawCats(){catsEl.innerHTML=['الكل'].concat(CATS.map(function(c){return c[0]})).map(function(c){return '<button class="chip cat'+(st.cat===c?' on':'')+'" data-c="'+c+'">'+(c==='الكل'?'كل الأقسام':c)+'</button>'}).join('')}
+catsEl.onclick=function(e){var c=e.target.getAttribute('data-c');if(c){st.cat=c;drawCats();list()}};
+function letters(){
+ var h='<div class="detail"><button class="back" id="bk">→ رجوع</button><h2>محرر الخطابات</h2><div class="warn">لا تكتب بيانات عملاء حقيقية إلا عند الحاجة، والنص لا يُحفظ. راجع الصيغة مع الجهة المستلمة قبل الاعتماد.</div><select id="ls" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-family:inherit">'+LT.map(function(l,i){return '<option value="'+i+'">'+l.n+'</option>'}).join('')+'</select><div id="lf"></div><h4>النص</h4><textarea id="lo" style="min-height:260px"></textarea><div class="row"><button class="btn" id="lc">نسخ النص</button></div></div>';
+ app.innerHTML=h;
+ var sel=document.getElementById('ls'),lf=document.getElementById('lf'),lo=document.getElementById('lo'),vals={'التاريخ':new Date().toISOString().slice(0,10)};
+ function gen(){var l=LT[sel.value];lo.value=l.t.replace(/\{([^}]+)\}/g,function(m,k){return vals[k]||'.........'})}
+ function fields(){var l=LT[sel.value],ks=[],m,re=/\{([^}]+)\}/g;while((m=re.exec(l.t)))if(ks.indexOf(m[1])<0)ks.push(m[1]);lf.innerHTML=ks.map(function(k){return '<input type="search" data-k="'+k+'" placeholder="'+k+'" value="'+(vals[k]||'')+'" style="margin:6px 0">'}).join('');lf.querySelectorAll('input').forEach(function(i){i.oninput=function(){vals[i.getAttribute('data-k')]=i.value;gen()}});gen()}
+ sel.onchange=fields;fields();
+ document.getElementById('bk').onclick=list;
+ document.getElementById('lc').onclick=function(){try{navigator.clipboard.writeText(lo.value)}catch(e){lo.select();document.execCommand('copy')}this.textContent='تم النسخ ✓'};
+}
+document.getElementById('lt').onclick=letters;
+function list(){hist=[];
+ var q=norm(st.q),out=SERVICES.filter(function(s){
+  if(st.cat!=="الكل"&&CATOF[s.id]!==st.cat)return false;
+  if(st.plat==="⭐ المفضلة"&&st.favs.indexOf(s.id)<0)return false;
+  if(st.plat!=="الكل"&&st.plat!=="⭐ المفضلة"&&s.platform.indexOf(st.plat)<0)return false;
+  if(!q)return true;
+  return q.split(/\s+/).every(function(w){return norm(s.name+" "+s.platform+" "+s.kw).indexOf(w)>=0})});
+ app.innerHTML=out.length?'<div class="grid">'+out.map(function(s){
+  var d=days(st.ver[s.id]);
+  return '<div class="item" data-id="'+s.id+'"><h3>'+(st.favs.indexOf(s.id)>=0?'⭐ ':'')+esc(s.name)+'</h3><span class="tag">'+esc(s.platform)+'</span><span class="mut">'+esc(s.who)+'</span><div class="mut">'+(CATOF[s.id]||'')+'</div><div class="mut'+(d===null||d>STALE_DAYS?' stale':'')+'">'+(d===null?'لم يُتحقق منها بعد':'آخر تحقق قبل '+d+' يوم')+'</div></div>'}).join("")+'</div>':'<div class="empty">ما فيه نتائج. جرّب كلمة ثانية.</div>'}
+app.onclick=function(e){var rl=e.target.closest(".rl");if(rl){e.preventDefault();hist.push(curId);show(rl.getAttribute("data-go"));return}var it=e.target.closest(".item");if(it)show(it.getAttribute("data-id"))};
+var curId='',hist=[];
+function lk(t,id){var n=norm(t);for(var i=0;i<RL.length;i++){if(n.indexOf(norm(RL[i][0]))>=0&&RL[i][1]!==id){var g=SERVICES.filter(function(x){return x.id===RL[i][1]})[0];if(g)return ' <button type="button" class="rl" data-go="'+g.id+'">← بطاقة: '+esc(g.name)+'</button>'}}return ''}
+function ulr(a,id){return '<ul>'+a.map(function(x){return '<li>'+esc(x)+lk(x,id)+'</li>'}).join('')+'</ul>'}
+function plinks(p){var o='';PL.forEach(function(x){if(p.indexOf(x[0])>=0)o+=' <a class="pl" href="'+x[1]+'" target="_blank" rel="noopener">فتح '+x[2]+' ↗</a>'});return o}
+function ol(a){return'<ol>'+a.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ol>'}
+function ul(a){return'<ul>'+a.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul>'}
+function show(id,exec){curId=id;
+ var s=SERVICES.filter(function(x){return x.id===id})[0],d=days(st.ver[id]),fav=st.favs.indexOf(id)>=0;
+ var h='<div class="detail"><button class="back" id="bk">→ رجوع</button><h2>'+esc(s.name)+'</h2><span class="tag">'+esc(s.platform)+'</span><span class="mut">'+esc(s.who)+'</span>'+plinks(s.platform);
+ h+='<div class="warn">'+(d===null?'⚠️ مسودة أولية لم يتم التحقق منها. راجع المنصة الرسمية قبل التنفيذ مع عميل، ثم اضغط «تم التحقق اليوم».':(d>STALE_DAYS?'⚠️ مرّ '+d+' يوم على آخر تحقق، أعد التحقق من الخطوات والرسوم.':'✅ آخر تحقق قبل '+d+' يوم'))+'</div>';
+ h+='<div class="row"><button class="btn" id="ex">'+(exec?'عرض البطاقة':'▶ وضع التنفيذ')+'</button><button class="btn o" id="fv">'+(fav?'إزالة من المفضلة':'⭐ مفضلة')+'</button><button class="btn o" id="vf">تم التحقق اليوم</button></div>';
+ if(exec){
+  var all=s.req.concat(s.steps),c=st.chk[id]||{},n=0;
+  h+='<h4>قائمة التنفيذ</h4><div class="prog"><i id="pg"></i></div><div class="mut">أوراق ومتطلبات ثم خطوات</div>';
+  all.forEach(function(t,i){var on=c[i];if(on)n++;h+='<label class="chk'+(on?' done':'')+'"><input type="checkbox" data-i="'+i+'"'+(on?' checked':'')+'><span>'+(i<s.req.length?'📄 ':'')+esc(t)+'</span>'+(i<s.req.length?lk(t,id):'')+'</label>'});
+  h+='<div class="row"><button class="btn o" id="rs">إعادة ضبط القائمة</button></div>';
+  h+='<h4>يحتاج من العميل</h4>'+ul(s.client);
+ }else{
+  h+='<h4>الطرق المتاحة</h4>'+ul(s.methods)+'<h4>المتطلبات</h4>'+ulr(s.req,id)+'<h4>الخطوات</h4>'+ol(s.steps)+'<h4>يحتاج من العميل</h4>'+ul(s.client)+'<h4>مشاكل شائعة وحلولها</h4>'+ul(s.issues)+(s.cases?'<h4>حالات خاصة</h4>'+ul(s.cases):'')+(s.after?'<h4>بعد الإنهاء</h4>'+ul(s.after):'');
+ }
+ h+='<h4>ملاحظاتي (الرسوم، المدة، تسعيرتي، ملاحظات من الشغل)</h4><textarea id="nt" placeholder="اكتب هنا...">'+esc(st.notes[id]||"")+'</textarea></div>';
+ app.innerHTML=h;window.scrollTo(0,0);
+ var pg=document.getElementById("pg");if(pg)pg.style.width=Math.round(n/(s.req.length+s.steps.length)*100)+"%";
+ document.getElementById("bk").onclick=function(){if(hist.length)show(hist.pop());else list()};
+ document.getElementById("ex").onclick=function(){show(id,!exec)};
+ document.getElementById("fv").onclick=function(){var i=st.favs.indexOf(id);i>=0?st.favs.splice(i,1):st.favs.push(id);save("favs",st.favs);show(id,exec)};
+ document.getElementById("vf").onclick=function(){st.ver[id]=new Date().toISOString().slice(0,10);save("ver",st.ver);show(id,exec)};
+ document.getElementById("nt").oninput=function(){st.notes[id]=this.value;save("notes",st.notes)};
+ if(exec){
+  app.querySelectorAll(".chk input").forEach(function(b){b.onchange=function(){var c=st.chk[id]||(st.chk[id]={});c[b.getAttribute("data-i")]=b.checked;save("chk",st.chk);show(id,true)}});
+  document.getElementById("rs").onclick=function(){st.chk[id]={};save("chk",st.chk);show(id,true)};
+ }
+}
+drawChips();drawCats();list();
+</script>
+</body>
+</html>
